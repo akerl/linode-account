@@ -10,7 +10,7 @@ terraform {
 data "linode_profile" "profile" {}
 
 output "instance_addresses" {
-  value = { for i, x in linode_instance.instances : x.label => x.ip_address }
+  value = { for i, x in linode_instance.instances : x.label => one(x.ipv4) }
 }
 
 resource "linode_instance" "instances" {
@@ -57,7 +57,7 @@ resource "linode_instance_config" "instances" {
 resource "linode_rdns" "foo" {
   for_each = { for k, v in var.instances : k => v if !v.skip_rdns }
 
-  address = linode_instance.instances[each.key].ip_address
+  address = one(linode_instance.instances[each.key].ipv4)
   rdns    = "${each.key}.${var.domain}"
 }
 
